@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - AcordeCifras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Navbar -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <span class="text-2xl">🛡️</span>
+                    <span class="text-xl font-bold">Painel Admin</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="adminName" class="hidden md:block text-sm"></span>
+                    <a href="index.html" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-all text-sm">
+                        Ver Site
+                    </a>
+                    <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-all text-sm">
+                        Sair
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Dashboard Administrativo</h1>
+            <p class="text-gray-600">Gerencie usuários, cifras e acompanhe estatísticas</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-1">Total de Cifras</p>
+                <p id="statTotalCifras" class="text-3xl font-bold text-purple-600">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-1">Pendentes</p>
+                <p id="statPendentes" class="text-3xl font-bold text-yellow-600">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-1">Usuários</p>
+                <p id="statUsers" class="text-3xl font-bold text-blue-600">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-1">Visualizações</p>
+                <p id="statViews" class="text-3xl font-bold text-green-600">0</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="border-b border-gray-200">
+                <nav class="flex -mb-px">
+                    <button onclick="switchTab('cifras')" id="tab-cifras" 
+                        class="tab-btn flex-1 py-4 px-6 text-center border-b-2 border-purple-500 text-purple-600 font-medium">
+                        Cifras
+                    </button>
+                    <button onclick="switchTab('users')" id="tab-users" 
+                        class="tab-btn flex-1 py-4 px-6 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                        Usuários
+                    </button>
+                    <button onclick="switchTab('add-cifra')" id="tab-add-cifra" 
+                        class="tab-btn flex-1 py-4 px-6 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                        + Nova Cifra
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Cifras -->
+            <div id="content-cifras" class="p-6">
+                <!-- Filtros -->
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <select id="filterStatus" onchange="loadCifras()" class="px-4 py-2 border border-gray-300 rounded-lg">
+                        <option value="">Todos os status</option>
+                        <option value="aprovado">Aprovados</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="rejeitado">Rejeitados</option>
+                    </select>
+                    <input type="text" id="searchCifras" placeholder="Buscar cifra..." 
+                        class="px-4 py-2 border border-gray-300 rounded-lg flex-1 max-w-md"
+                        onkeyup="if(event.key==='Enter')loadCifra()">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Título</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Artista</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gênero</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Views</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cifrasTable" class="divide-y divide-gray-200">
+                            <!-- Cifras serão carregadas aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Usuários -->
+            <div id="content-users" class="p-6 hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Usuário</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Admin</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cadastro</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable" class="divide-y divide-gray-200">
+                            <!-- Usuários serão carregados aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Cifra -->
+            <div id="content-add-cifra" class="p-6 hidden">
+                <form id="adminAddCifraForm" class="max-w-2xl space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+                            <input type="text" id="adminTitulo" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Artista *</label>
+                            <input type="text" id="adminArtista" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gênero *</label>
+                            <select id="adminGenero" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                <option value="">Selecione...</option>
+                                <option value="Samba">Samba</option>
+                                <option value="Pagode">Pagode</option>
+                                <option value="MPB">MPB</option>
+                                <option value="Rock">Rock</option>
+                                <option value="Pop">Pop</option>
+                                <option value="Sertanejo">Sertanejo</option>
+                                <option value="Forró">Forró</option>
+                                <option value="Gospel">Gospel</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ano</label>
+                            <input type="number" id="adminAno" min="1900" max="2099"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Álbum</label>
+                        <input type="text" id="adminAlbum"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">URL da Capa</label>
+                        <input type="url" id="adminCapa"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                            placeholder="https://exemplo.com/imagem.jpg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Acordes</label>
+                        <input type="text" id="adminAcordes"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                            placeholder="C, G, Am, F">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cifra *</label>
+                        <textarea id="adminCifra" required rows="10"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono text-sm"
+                            placeholder="[Intro]&#10;C G Am F&#10;&#10;[Verso 1]&#10;C&#10;Primeira linha..."></textarea>
+                    </div>
+
+                    <div id="adminAddError" class="hidden text-red-500 text-sm"></div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" onclick="document.getElementById('adminAddCifraForm').reset()"
+                            class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            Limpar
+                        </button>
+                        <button type="submit" id="adminAddBtn"
+                            class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                            Publicar Cifra
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Cifra -->
+    <div id="editCifraModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold">Editar Cifra</h2>
+                <button onclick="closeEditModal()" class="text-2xl">×</button>
+            </div>
+            <form id="editCifraForm" class="p-6 space-y-4">
+                <input type="hidden" id="editId">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Título</label>
+                        <input type="text" id="editTitulo" required class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Artista</label>
+                        <input type="text" id="editArtista" required class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Gênero</label>
+                        <select id="editGenero" required class="w-full px-3 py-2 border rounded-lg">
+                            <option value="Samba">Samba</option>
+                            <option value="Pagode">Pagode</option>
+                            <option value="MPB">MPB</option>
+                            <option value="Rock">Rock</option>
+                            <option value="Pop">Pop</option>
+                            <option value="Sertanejo">Sertanejo</option>
+                            <option value="Forró">Forró</option>
+                            <option value="Gospel">Gospel</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="editStatus" required class="w-full px-3 py-2 border rounded-lg">
+                            <option value="aprovado">Aprovado</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="rejeitado">Rejeitado</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Cifra</label>
+                    <textarea id="editCifraTexto" required rows="8" class="w-full px-3 py-2 border rounded-lg font-mono text-sm"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 border rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-lg">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let allCifras = [];
+        let allUsers = [];
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            currentUser = JSON.parse(user);
+            
+            if (!currentUser.is_admin) {
+                window.location.href = 'dashboard.html';
+                return false;
+            }
+            
+            document.getElementById('adminName').textContent = currentUser.name || currentUser.username;
+            return true;
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = 'index.html';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-purple-500', 'text-purple-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            document.querySelectorAll('[id^="content-"]').forEach(c => c.classList.add('hidden'));
+            
+            document.getElementById(`tab-${tab}`).classList.remove('border-transparent', 'text-gray-500');
+            document.getElementById(`tab-${tab}`).classList.add('border-purple-500', 'text-purple-600');
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+        }
+
+        async function loadStats() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const stats = await res.json();
+                
+                document.getElementById('statTotalCifras').textContent = stats.total_cifras;
+                document.getElementById('statPendentes').textContent = stats.cifras_pendentes;
+                document.getElementById('statUsers').textContent = stats.total_users;
+                document.getElementById('statViews').textContent = stats.total_views.toLocaleString();
+            } catch (e) {
+                console.error('Erro ao carregar stats:', e);
+            }
+        }
+
+        async function loadCifras() {
+            const token = localStorage.getItem('token');
+            const status = document.getElementById('filterStatus').value;
+            
+            try {
+                const url = status ? `/api/admin/cifras?status=${status}` : '/api/admin/cifras';
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                allCifras = await res.json();
+                renderCifras();
+            } catch (e) {
+                console.error('Erro ao carregar cifras:', e);
+            }
+        }
+
+        function renderCifras() {
+            const search = document.getElementById('searchCifras').value.toLowerCase();
+            const filtered = allCifras.filter(c => 
+                c.titulo.toLowerCase().includes(search) || 
+                c.artista.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('cifrasTable');
+            tbody.innerHTML = filtered.map(c => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium">${c.titulo}</td>
+                    <td class="px-4 py-3">${c.artista}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs">${c.genero}</span></td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 rounded-full text-xs ${c.status === 'aprovado' ? 'bg-green-100 text-green-700' : c.status === 'pendente' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}">
+                            ${c.status}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">${c.visualizacoes}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex space-x-2">
+                            <a href="cifra.html?id=${c.id}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">Ver</a>
+                            <button onclick="openEditModal(${c.id})" class="text-purple-600 hover:text-purple-800 text-sm">Editar</button>
+                            <button onclick="deleteCifra(${c.id})" class="text-red-600 hover:text-red-800 text-sm">Excluir</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadUsers() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                allUsers = await res.json();
+                renderUsers();
+            } catch (e) {
+                console.error('Erro ao carregar usuários:', e);
+            }
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = allUsers.map(u => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium">${u.username}</td>
+                    <td class="px-4 py-3">${u.email}</td>
+                    <td class="px-4 py-3">${u.name || '-'}</td>
+                    <td class="px-4 py-3">${u.is_admin ? '✅' : '❌'}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 rounded-full text-xs ${u.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                            ${u.is_active ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">${new Date(u.created_at).toLocaleDateString('pt-BR')}</td>
+                    <td class="px-4 py-3">
+                        ${u.id !== currentUser.id ? `
+                            <button onclick="toggleUser(${u.id})" class="text-sm ${u.is_active ? 'text-red-600' : 'text-green-600'} hover:underline">
+                                ${u.is_active ? 'Desativar' : 'Ativar'}
+                            </button>
+                        ` : '<span class="text-gray-400 text-sm">Você</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function toggleUser(userId) {
+            if (!confirm('Tem certeza que deseja alterar o status deste usuário?')) return;
+            
+            const token = localStorage.getItem('token');
+            try {
+                await fetch(`/api/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                loadUsers();
+            } catch (e) {
+                alert('Erro ao alterar status do usuário');
+            }
+        }
+
+        function openEditModal(cifraId) {
+            const cifra = allCifras.find(c => c.id === cifraId);
+            if (!cifra) return;
+            
+            document.getElementById('editId').value = cifra.id;
+            document.getElementById('editTitulo').value = cifra.titulo;
+            document.getElementById('editArtista').value = cifra.artista;
+            document.getElementById('editGenero').value = cifra.genero;
+            document.getElementById('editStatus').value = cifra.status;
+            document.getElementById('editCifraTexto').value = cifra.cifra;
+            
+            document.getElementById('editCifraModal').classList.remove('hidden');
+            document.getElementById('editCifraModal').classList.add('flex');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editCifraModal').classList.add('hidden');
+            document.getElementById('editCifraModal').classList.remove('flex');
+        }
+
+        document.getElementById('editCifraForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const id = document.getElementById('editId').value;
+            
+            try {
+                await fetch(`/api/admin/cifras/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        titulo: document.getElementById('editTitulo').value,
+                        artista: document.getElementById('editArtista').value,
+                        genero: document.getElementById('editGenero').value,
+                        status: document.getElementById('editStatus').value,
+                        cifra: document.getElementById('editCifraTexto').value
+                    })
+                });
+                closeEditModal();
+                loadCifras();
+            } catch (e) {
+                alert('Erro ao atualizar cifra');
+            }
+        });
+
+        async function deleteCifra(cifraId) {
+            if (!confirm('Tem certeza que deseja excluir esta cifra?')) return;
+            
+            const token = localStorage.getItem('token');
+            try {
+                await fetch(`/api/admin/cifras/${cifraId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                loadCifras();
+                loadStats();
+            } catch (e) {
+                alert('Erro ao excluir cifra');
+            }
+        }
+
+        // Formulário de nova cifra
+        document.getElementById('adminAddCifraForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('adminAddBtn');
+            const errorDiv = document.getElementById('adminAddError');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Publicando...';
+            errorDiv.classList.add('hidden');
+            
+            const acordes = document.getElementById('adminAcordes').value
+                .split(',').map(a => a.trim()).filter(a => a);
+            
+            try {
+                const response = await fetch('/api/admin/cifras', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        titulo: document.getElementById('adminTitulo').value,
+                        artista: document.getElementById('adminArtista').value,
+                        genero: document.getElementById('adminGenero').value,
+                        ano: document.getElementById('adminAno').value || null,
+                        album: document.getElementById('adminAlbum').value || null,
+                        capa: document.getElementById('adminCapa').value || null,
+                        acordes: acordes,
+                        cifra: document.getElementById('adminCifra').value
+                    })
+                });
+                
+                if (response.ok) {
+                    document.getElementById('adminAddCifraForm').reset();
+                    alert('Cifra publicada com sucesso!');
+                    loadCifras();
+                    loadStats();
+                    switchTab('cifras');
+                } else {
+                    const data = await response.json();
+                    errorDiv.textContent = data.error || 'Erro ao publicar cifra';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Erro de conexão';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Publicar Cifra';
+            }
+        });
+
+        // Inicialização
+        if (checkAuth()) {
+            loadStats();
+            loadCifras();
+            loadUsers();
+        }
+    </script>
+</body>
+</html>

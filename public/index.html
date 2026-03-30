@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcordeCifras - Cifras de Músicas Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e94560',
+                        secondary: '#0f3460',
+                        dark: '#1a1a2e',
+                        light: '#f8f9fa',
+                        accent: '#f5a623'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #e94560 0%, #f5a623 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+        }
+        .chord-highlight {
+            color: #e94560;
+            font-weight: 600;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hero-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #e94560, #f5a623);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-dark text-white font-sans min-h-screen">
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 glass-effect border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showHome()">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg shadow-primary/30">
+                        <i class="fas fa-music text-white text-lg"></i>
+                    </div>
+                    <span class="font-display font-bold text-2xl gradient-text">AcordeCifras</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" placeholder="Buscar música ou artista..." 
+                            class="w-full bg-white/5 border border-white/10 rounded-full py-2.5 pl-12 pr-4 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder-gray-500">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Menu Items -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <button onclick="showHome()" class="nav-item px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all text-sm font-medium">
+                        Início
+                    </button>
+                    <button onclick="showTrending()" class="nav-item px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all text-sm font-medium">
+                        <i class="fas fa-fire mr-1 text-primary"></i> Trending
+                    </button>
+                    <button onclick="showGenres()" class="nav-item px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all text-sm font-medium">
+                        Gêneros
+                    </button>
+                    <button onclick="showTuner()" class="nav-item bg-primary/20 text-primary hover:bg-primary/30 px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        <i class="fas fa-guitar mr-1"></i> Afinador
+                    </button>
+                    <a href="login.html" class="nav-item px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all text-sm font-medium">
+                        <i class="fas fa-user mr-1"></i> Login
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-300 hover:text-white">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden glass-effect border-t border-white/10">
+            <div class="px-4 py-4 space-y-2">
+                <button onclick="showHome(); toggleMobileMenu()" class="w-full text-left px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all">Início</button>
+                <button onclick="showTrending(); toggleMobileMenu()" class="w-full text-left px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all"><i class="fas fa-fire mr-2 text-primary"></i>Trending</button>
+                <button onclick="showGenres(); toggleMobileMenu()" class="w-full text-left px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all">Gêneros</button>
+                <button onclick="showTuner(); toggleMobileMenu()" class="w-full text-left px-4 py-3 text-primary hover:bg-primary/10 rounded-lg transition-all"><i class="fas fa-guitar mr-2"></i>Afinador</button>
+                <a href="login.html" class="w-full text-left px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all flex items-center"><i class="fas fa-user mr-2"></i>Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        <!-- Hero Section -->
+        <section id="hero" class="relative py-20 hero-pattern overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-secondary/50 to-dark"></div>
+            <div class="absolute top-20 right-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl"></div>
+            
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Encontre suas <br class="md:hidden"><span class="gradient-text">cifras favoritas</span>
+                </h1>
+                <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+                    Milhares de cifras de músicas nacionais e internacionais. 
+                    Simples, rápido e gratuito.
+                </p>
+                
+                <!-- Mobile Search -->
+                <div class="md:hidden max-w-md mx-auto mb-8">
+                    <div class="relative">
+                        <input type="text" id="mobileSearchInput" placeholder="Buscar música..." 
+                            class="w-full bg-white/5 border border-white/10 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:border-primary placeholder-gray-500">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="flex flex-wrap justify-center gap-6 md:gap-8 text-sm text-gray-400">
+                    <div class="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full">
+                        <i class="fas fa-music text-primary"></i>
+                        <span>10.000+ Cifras</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full">
+                        <i class="fas fa-users text-accent"></i>
+                        <span>500k+ Usuários</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full">
+                        <i class="fas fa-star text-yellow-500"></i>
+                        <span>100% Gratuito</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trending Section -->
+        <section id="trending" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="font-display text-3xl font-bold mb-2 section-title">
+                        <i class="fas fa-fire text-primary mr-2"></i>Em Alta
+                    </h2>
+                    <p class="text-gray-400 mt-4">As cifras mais acessadas da semana</p>
+                </div>
+                <button onclick="showAllCifras()" class="text-primary hover:text-accent transition-colors font-medium flex items-center gap-1">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="trendingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Loading State -->
+                <div class="col-span-full flex justify-center py-12">
+                    <i class="fas fa-spinner fa-spin text-3xl text-primary"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Genres Section -->
+        <section id="genres" class="py-16 bg-secondary/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="font-display text-3xl font-bold mb-8 text-center section-title mx-auto">
+                    Explore por <span class="gradient-text">Gênero</span>
+                </h2>
+                
+                <div id="genresGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <!-- Loading State -->
+                    <div class="col-span-full flex justify-center py-12">
+                        <i class="fas fa-spinner fa-spin text-3xl text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Cifras Section -->
+        <section id="allCifras" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="font-display text-3xl font-bold mb-2 section-title">Todas as Cifras</h2>
+                    <p class="text-gray-400 mt-4">Navegue pelo nosso acervo completo</p>
+                </div>
+                
+                <!-- Filter -->
+                <div class="flex items-center gap-3">
+                    <select id="genreFilter" onchange="filterByGenre()" 
+                        class="bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="todos">Todos os gêneros</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="allCifrasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Loading State -->
+                <div class="col-span-full flex justify-center py-12">
+                    <i class="fas fa-spinner fa-spin text-3xl text-primary"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cifra Detail View (Hidden by default) -->
+        <section id="cifraDetail" class="hidden py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+            <button onclick="showHome()" class="mb-6 text-gray-400 hover:text-white transition-colors flex items-center gap-2 group">
+                <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                Voltar
+            </button>
+            
+            <div id="cifraContent" class="glass-effect rounded-2xl p-6 md:p-10">
+                <!-- Content via JS -->
+            </div>
+        </section>
+
+        <!-- Tuner Section (Hidden by default) -->
+        <section id="tunerSection" class="hidden py-16 px-4 sm:px-6 lg:px-8 max-w-2xl mx-auto">
+            <div class="glass-effect rounded-2xl p-8 md:p-12 text-center">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-primary/30">
+                    <i class="fas fa-guitar text-white text-3xl"></i>
+                </div>
+                <h2 class="font-display text-3xl font-bold mb-4">Afinador Online</h2>
+                <p class="text-gray-400 mb-8">Toque uma corda e veja se está afinada</p>
+                
+                <div class="flex justify-center gap-3 mb-8 flex-wrap">
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">E</div>
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">A</div>
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">D</div>
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">G</div>
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">B</div>
+                    <div class="w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center text-lg font-bold border border-white/10">e</div>
+                </div>
+                
+                <button onclick="startTuner()" class="bg-primary hover:bg-primary/80 text-white px-8 py-3 rounded-full font-medium transition-all shadow-lg shadow-primary/30">
+                    <i class="fas fa-microphone mr-2"></i> Iniciar Afinador
+                </button>
+                
+                <div class="mt-8 p-4 bg-white/5 rounded-lg text-left">
+                    <h3 class="font-semibold mb-2 text-sm"><i class="fas fa-info-circle mr-2 text-primary"></i>Como usar:</h3>
+                    <ul class="text-sm text-gray-400 space-y-1 list-disc list-inside">
+                        <li>Permita o acesso ao microfone</li>
+                        <li>Toque uma corda do violão/cavaquinho</li>
+                        <li>Veja se está afinada no visor</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
+                        <i class="fas fa-music text-white text-sm"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl">CifraFácil</span>
+                </div>
+                
+                <div class="flex items-center gap-6 text-sm text-gray-400">
+                    <a href="#" class="hover:text-white transition-colors">Sobre</a>
+                    <a href="#" class="hover:text-white transition-colors">Contato</a>
+                    <a href="#" class="hover:text-white transition-colors">Termos</a>
+                    <a href="#" class="hover:text-white transition-colors">Privacidade</a>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="text-center text-sm text-gray-500 mt-8">
+                © 2024 CifraFácil. Feito com <i class="fas fa-heart text-primary"></i> para músicos.
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
